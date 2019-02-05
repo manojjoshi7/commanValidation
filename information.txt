@@ -1,0 +1,85 @@
+1-port change in mssql from 80 to 8012 in httpd.conf file.\
+2-
+DESKTOP-6JPIHU3\SQLEXPRESS
+Github Command 
+A--->
+For Add New Files In Github Repositery 
+
+1. git init
+2. git config user.name "someone"
+3. git config user.email "someone@someplace.com"
+4. git add *
+5. git commit -m "some init msg"
+6. git remote add origin https://github.com/manojjoshi7/pdoconection_mssql.git
+7. ask user name or email id
+8. ask user password
+9. git push -u origin master
+ or if all ready repo existed
+1. git add .
+2. git commit -m "First commit"
+3. git remote add origin remote repository URL
+4. git remote -v
+5. git push origin master
+
+
+B--->
+For Commit files in Github Repositery
+ 1.  git add <filename>
+        or 
+ 1.  git commit -m "First commit"
+ 2.  git remote add origin https://github.com/manojjoshi7/pdoconection_mssql.git
+ 3.  git remote -v
+ 4.  git push -u origin master
+ 
+C----> 
+ Check git branch
+ git status
+ 
+ D---->
+ For like to merge branch one(master) into the branch two(development) 
+ 
+ 1.git fetch
+ 2.git checkout Production
+ 3.git checkout master -- css
+ 4.git status
+ 5.git commit -m "Get a file from the master branch"
+ 6. git push
+ 
+ 
+ E----->
+   For Rollback 
+   1. git fetch
+   2. git checkout master
+   3. git revert fb792c8 
+   4. git push -u origin master
+ 
+ F--->
+   For Pull branch 
+   1. git fetch
+   2. git checkout master
+   3. git remote add origin (optional)
+   4. git pull origin master (branch name)
+ 
+ G---
+    For Clone files use this command
+   git clone https://github.com/manojjoshi7/pdoconection_mssql.git
+ 
+  $ git revert
+usage: git revert [<options>] <commit-ish>...
+   or: git revert <subcommand>
+
+    --quit                end revert or cherry-pick sequence
+    --continue            resume revert or cherry-pick sequence
+    --abort               cancel revert or cherry-pick sequence
+    -n, --no-commit       don't automatically commit
+    -e, --edit            edit the commit message
+    -s, --signoff         add Signed-off-by:
+    -m, --mainline <parent-number>
+                          select mainline parent
+    --rerere-autoupdate   update the index with reused conflict resolution if possible
+    --strategy <strategy>
+                          merge strategy
+    -X, --strategy-option <option>
+                          option for merge strategy
+    -S, --gpg-sign[=<key-id>]
+                          GPG sign commit
