@@ -1,71 +1,146 @@
-/****
- @dev_name:Manoj Joshi
- 
- @description
- 
-**********************************************************
+# commonValidation
 
-****  This library use for common validation in php.
-****  For use this library fist include like this
-****  include('commonValidation.php');
-****  now create object of this library
+`commonValidation` is a chainable PHP library for validating values and uploaded files, collecting validation errors, sanitizing values, and hashing passwords.
 
-$_validationObject = new commonValidation();
- 
- Example
- 
-1-Email validation 
- 
-  $_validationObject->__holdName($_name)->__holdValue($email)->__isEmail()->__required();
-  in __holdName function pass field name
-  in ____holdValue function pass filed value
-         Or
-  use __matchPattern function for regular expresion for check email 
-  $_validationObject->__holdName($_name)->__holdValue($email)->__matchPattern('email')->__required();
- 
-2- Name validation 
-   $validationobject->__holdName('username')->__holdValue($username)->__max(10)->__isAlpha()->__required();
-   here __max function use for check number of characters if it is string
- 
-3- Age validation with age between 18 to 40
-   $validationobject->__holdName('age')->__holdValue($age)->__isInt()->__min(18)->__max(40)->__required();
- 
-4- Password validation
-   $validationobject->__holdName('Password')->__holdValue($password)->__matchPattern('password')->__required();
+## Installation
 
-5- Confirm Password Validation
-   $validationobject->__holdName('Confirm Password')->__confirmPassword($confirmpassword,'Password');    
-   this validation use after password validation 
-   In __confirmPassword function pass $confirPassword value and Password field name.
-   
-6- Phone Number Validation
-   $validationobject->__holdName('Phone Number')->__holdValue($phone)->__matchPattern('phone')->__required();
-   Here Phone Number Pattern Should Be  123-456-7890   
-   
- 7- Comment Validation if it is optional and minimum word is 300 and maximum word is 500
-    $validationobject->__holdName('comment')->__holdValue($comment)->__min(300)->__max(500);
+Include the library file and create an instance:
 
- 8- For create customPattern use __customPattern($_pattern) function here pass custom regular expression for validation	
-	
- 9-	For prevent xss attack use __xss and __purify function
-	like
-    $validationobject->__holdName('comment')->__holdValue($comment)->__xss();	
-	After xss filter get value by
-	$validationobject->_value;
-	
-10- For integer validation use __isInt(),floot validation use __isFloat(), alphabetic validation use __isAlpha(),
-    alphanumeric valiadtion use  __isAlphaNum(),for url,boolean and email use __isUrl(),__isBool(),__isEmail().
-    You can also use   __matchPattern() or   __customPattern($_pattern) fuction insted of these
- 
-11- For File validation 
-    $validationobject->__holdName('UploadFile')->__file($_FILES['myFile'])->__fileExt(['png','jpg','jpeg'])->__maxSize(3145728); 
-    in __file() function pass upload file name with $_FILES[$name] , __fileExt() pass extension in array format like ['png','jpg','jpeg'] and pass file size in __maxSize() function.
+```php
+include 'commonValidation.php';
 
-12 - For Create Password Hash use __passwordHash($_password) methord.
-13-  For varify Password use __matchPassword($_password,$_passwordHash).
-//==============================
-//=============================================//
- 
- 
-@endDescription
-****/
+$validation = new commonValidation();
+```
+
+Each validation method returns the same object, so checks can be chained. Use `__holdName()` to set the field label and `__holdValue()` to set the value being checked.
+
+## Validation examples
+
+### Email
+
+```php
+$validation->__holdName('Email')
+    ->__holdValue($email)
+    ->__isEmail()
+    ->__required();
+```
+
+Or validate with the built-in `email` pattern:
+
+```php
+$validation->__holdName('Email')
+    ->__holdValue($email)
+    ->__matchPattern('email')
+    ->__required();
+```
+
+### Name and numeric range
+
+```php
+$validation->__holdName('Username')
+    ->__holdValue($username)
+    ->__max(10)
+    ->__isAlpha()
+    ->__required();
+
+$validation->__holdName('Age')
+    ->__holdValue($age)
+    ->__isInt()
+    ->__min(18)
+    ->__max(40)
+    ->__required();
+```
+
+For string values, `__min()` and `__max()` check string length. For non-string values, they check numeric bounds. They do not count words.
+
+### Password and confirmation
+
+The built-in `password` pattern accepts 5–15 characters from letters, digits, and `-.;_!#@`:
+
+```php
+$validation->__holdName('Password')
+    ->__holdValue($password)
+    ->__matchPattern('password')
+    ->__required();
+
+$validation->__holdName('Confirm Password')
+    ->__holdValue($confirmPassword)
+    ->__confirmPassword($password, 'Password');
+```
+
+`__confirmPassword($value, $previousFieldName)` compares the currently held value with `$value` and uses the field name in its error message.
+
+### Phone
+
+The built-in `phone` pattern expects `123-456-7890`:
+
+```php
+$validation->__holdName('Phone Number')
+    ->__holdValue($phone)
+    ->__matchPattern('phone')
+    ->__required();
+```
+
+### Optional comment
+
+Omit `__required()` to leave a value optional. For strings, the limits below apply to string length, not word count:
+
+```php
+$validation->__holdName('Comment')
+    ->__holdValue($comment)
+    ->__min(300)
+    ->__max(500);
+```
+
+## Available checks
+
+- `__required()` — require a non-empty value or uploaded file.
+- `__min($limit)`, `__max($limit)` — check string length or numeric bounds.
+- `__isInt()`, `__isFloat()`, `__isAlpha()`, `__isAlphaNum()`, `__isUrl()`, `__isBool()`, `__isEmail()` — validate common value types and formats.
+- `__matchPattern($name)` — validate against a named pattern.
+- `__customPattern($pattern)` — validate against a custom regular-expression body; the library anchors it to the entire value.
+- `__confirmPassword($value, $previousFieldName)` — compare the held value with another value.
+
+Named patterns are `uri`, `url`, `alpha`, `words`, `alphanum`, `int`, `float`, `tel`, `text`, `file`, `folder`, `address`, `date_dmy`, `date_ymd`, `email`, `password`, and `phone`. Pattern matching uses the regular expressions defined in `commonValidation.php`.
+
+## File upload validation
+
+Pass the PHP upload array from `$_FILES` to `__file()`. Extensions are supplied without dots; the maximum size is in bytes.
+
+```php
+$validation->__holdName('Upload File')
+    ->__file($_FILES['myFile'])
+    ->__fileExt(['png', 'jpg', 'jpeg'])
+    ->__maxSize(3145728)
+    ->__required();
+```
+
+## Sanitizing values
+
+`__purify()` applies `htmlspecialchars()` with UTF-8 and quote escaping. `__xss()` applies PHP's `FILTER_SANITIZE_STRING` filter, which is deprecated as of PHP 8.1. These helpers are not a replacement for context-appropriate output escaping or other security controls.
+
+```php
+$validation->__holdName('Comment')
+    ->__holdValue($comment)
+    ->__purify();
+
+$sanitizedComment = $validation->_value;
+```
+
+## Password hashing
+
+Use `__passwordHash()` to create a password hash and `__matchPassword()` to verify a password against a stored hash:
+
+```php
+$hash = $validation->__passwordHash($password);
+$isValid = $validation->__matchPassword($password, $hash);
+```
+
+Store the returned hash, not the plaintext password.
+
+## Reading validation results
+
+- `__isSuccess()` returns `true` when there are no errors.
+- `__getErrors()` returns the collected errors when validation has failed.
+- `__displayErrors()` returns the errors as an HTML list. Escape or otherwise safely render error content in your application.
+- `__result()` returns `true` on success; on failure it prints the errors and exits.
